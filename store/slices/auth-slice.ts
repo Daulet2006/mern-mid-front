@@ -9,7 +9,11 @@ import {
 import type { User } from "../types";
 import type { StoreState } from "../index";
 
-export type AuthStatus = "idle" | "loading" | "authenticated" | "unauthenticated";
+export type AuthStatus =
+  | "idle"
+  | "loading"
+  | "authenticated"
+  | "unauthenticated";
 
 export interface AuthSlice {
   user: User | null;
@@ -24,7 +28,10 @@ export interface AuthSlice {
   setUser: (user: User | null) => void;
 }
 
-export const createAuthSlice: StateCreator<StoreState, [], [], AuthSlice> = (set, get) => ({
+export const createAuthSlice: StateCreator<StoreState, [], [], AuthSlice> = (
+  set,
+  get,
+) => ({
   user: null,
   authStatus: "idle",
   hasHydrated: false,
@@ -38,9 +45,17 @@ export const createAuthSlice: StateCreator<StoreState, [], [], AuthSlice> = (set
     set({ authStatus: "loading" });
     try {
       const response = await loginRequest(email, password);
-      set({ user: response.user, authStatus: "authenticated", hasRestoredSession: true });
+      set({
+        user: response.user,
+        authStatus: "authenticated",
+        hasRestoredSession: true,
+      });
     } catch (error) {
-      set({ user: null, authStatus: "unauthenticated", hasRestoredSession: true });
+      set({
+        user: null,
+        authStatus: "unauthenticated",
+        hasRestoredSession: true,
+      });
       throw error;
     }
   },
@@ -49,9 +64,17 @@ export const createAuthSlice: StateCreator<StoreState, [], [], AuthSlice> = (set
     set({ authStatus: "loading" });
     try {
       const response = await registerRequest(name, email, password);
-      set({ user: response.user, authStatus: "authenticated", hasRestoredSession: true });
+      set({
+        user: response.user,
+        authStatus: "authenticated",
+        hasRestoredSession: true,
+      });
     } catch (error) {
-      set({ user: null, authStatus: "unauthenticated", hasRestoredSession: true });
+      set({
+        user: null,
+        authStatus: "unauthenticated",
+        hasRestoredSession: true,
+      });
       throw error;
     }
   },
@@ -72,19 +95,31 @@ export const createAuthSlice: StateCreator<StoreState, [], [], AuthSlice> = (set
   },
 
   async restoreSession() {
-    if (get().authStatus !== "authenticated") {
-      set({ authStatus: "loading" });
-    }
+    if (get().hasRestoredSession) return;
+
+    set({ authStatus: "loading" });
 
     try {
       const response = await restoreSessionRequest();
-      set({ user: response.user, authStatus: "authenticated", hasRestoredSession: true });
+      set({
+        user: response.user,
+        authStatus: "authenticated",
+        hasRestoredSession: true,
+      });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        set({ user: null, authStatus: "unauthenticated", hasRestoredSession: true });
+        set({
+          user: null,
+          authStatus: "unauthenticated",
+          hasRestoredSession: true,
+        });
         return;
       }
-      set({ user: null, authStatus: "unauthenticated", hasRestoredSession: true });
+      set({
+        user: null,
+        authStatus: "unauthenticated",
+        hasRestoredSession: true,
+      });
       throw error;
     }
   },
