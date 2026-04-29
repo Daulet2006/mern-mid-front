@@ -1,6 +1,5 @@
 import type { StateCreator } from "zustand";
 import {
-  ApiError,
   login as loginRequest,
   logout as logoutRequest,
   register as registerRequest,
@@ -106,21 +105,12 @@ export const createAuthSlice: StateCreator<StoreState, [], [], AuthSlice> = (
         authStatus: "authenticated",
         hasRestoredSession: true,
       });
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        set({
-          user: null,
-          authStatus: "unauthenticated",
-          hasRestoredSession: true,
-        });
-        return;
-      }
+    } catch {
       set({
         user: null,
         authStatus: "unauthenticated",
         hasRestoredSession: true,
       });
-      throw error;
     }
   },
 
